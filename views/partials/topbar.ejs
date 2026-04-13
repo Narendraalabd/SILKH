@@ -1,0 +1,14 @@
+<div class="topbar">
+  <div class="topbar-title"><%= pageTitle %></div>
+  <div class="topbar-right">
+    <span class="topbar-date" id="topbarDate"></span>
+  </div>
+</div>
+<script>
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni',
+                  'Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+</script>

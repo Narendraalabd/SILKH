@@ -1,0 +1,76 @@
+<aside class="w-[220px] h-screen fixed left-0 top-0 bg-[#041534] flex flex-col py-6 font-['Inter'] text-sm z-50">
+  <div class="px-6 mb-8">
+    <h1 class="text-xl font-bold text-white tracking-tight">SILKH</h1>
+    <p class="text-[10px] uppercase tracking-widest text-[#8392b7] mt-1">PAMOR MART</p>
+  </div>
+
+  <nav class="flex-1 px-2 space-y-1">
+    <% if (user && user.role === 'admin') { %>
+    <a href="/dashboard"
+       class="<%= currentPath === '/dashboard' ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span>Dashboard</span>
+    </a>
+    <% } %>
+
+    <div class="px-4 pt-4 pb-1 text-[10px] uppercase tracking-widest text-slate-600 font-semibold">Laporan</div>
+
+    <a href="/laporan/input"
+       class="<%= currentPath.startsWith('/laporan/input') ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">edit_note</span>
+      <span>Input Harian</span>
+    </a>
+
+    <a href="/laporan"
+       class="<%= currentPath === '/laporan' ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">description</span>
+      <span>Daftar Laporan</span>
+    </a>
+
+    <% if (user && user.role === 'admin') { %>
+    <div class="px-4 pt-4 pb-1 text-[10px] uppercase tracking-widest text-slate-600 font-semibold">Rekap</div>
+
+    <a href="/laporan/bulanan"
+       class="<%= currentPath === '/laporan/bulanan' ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">calendar_month</span>
+      <span>Laporan Bulanan</span>
+    </a>
+
+    <a href="/laporan/laba-rugi"
+       class="<%= currentPath === '/laporan/laba-rugi' ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">trending_up</span>
+      <span>Laba Rugi</span>
+    </a>
+
+    <div class="px-4 pt-4 pb-1 text-[10px] uppercase tracking-widest text-slate-600 font-semibold">Admin</div>
+
+    <a href="/admin/kategori"
+       class="<%= currentPath.startsWith('/admin/kategori') ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">label</span>
+      <span>Kelola Kategori</span>
+    </a>
+
+    <a href="/admin/users"
+       class="<%= currentPath.startsWith('/admin/users') ? 'bg-[#006876] text-white' : 'text-slate-400 hover:text-white hover:bg-white/10' %> px-4 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200">
+      <span class="material-symbols-outlined text-lg">group</span>
+      <span>Kelola Pengguna</span>
+    </a>
+    <% } %>
+  </nav>
+
+  <div class="mt-auto px-4 pt-4 border-t border-white/10 space-y-1">
+    <div class="bg-white/5 rounded-xl p-3 mb-3 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-[#006876] flex items-center justify-content-center items-center justify-center font-bold text-white text-sm flex-shrink-0">
+        <%= user ? user.nama.charAt(0).toUpperCase() : '?' %>
+      </div>
+      <div class="overflow-hidden">
+        <p class="text-white font-medium text-xs truncate"><%= user ? user.nama : '' %></p>
+        <p class="text-slate-500 text-[10px] truncate capitalize"><%= user ? user.role : '' %></p>
+      </div>
+    </div>
+    <a href="/logout" class="text-slate-400 hover:text-red-400 px-4 py-2 flex items-center gap-3 rounded-lg transition-colors">
+      <span class="material-symbols-outlined text-lg">logout</span>
+      <span>Keluar</span>
+    </a>
+  </div>
+</aside>

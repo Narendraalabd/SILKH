@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534", "primary-container": "#1b2a4a", "secondary": "#006876",
+            "on-primary-container": "#8392b7", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7", "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb", "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e", "outline-variant": "#c5c6cf",
+            "background": "#f7fafd", "error": "#ba1a1a",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    dialog::backdrop { background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+
+<%- include('../partials/sidebar-tw') %>
+
+<main class="ml-[220px] min-h-screen">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white flex justify-between items-center px-8 z-40 shadow-sm">
+    <h2 class="font-semibold text-lg text-[#041534]"><%= pageTitle %></h2>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+    </div>
+  </header>
+
+  <div class="pt-24 px-8 pb-12">
+
+    <% if (error) { %>
+    <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">error</span> <%= error %>
+    </div>
+    <% } %>
+    <% if (sukses) { %>
+    <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">check_circle</span> <%= sukses %>
+    </div>
+    <% } %>
+
+    <!-- Top Section -->
+    <div class="flex justify-between items-start mb-8">
+      <div>
+        <p class="text-sm text-slate-500 max-w-md">Kelola akun pengguna yang dapat mengakses sistem. Tambahkan kasir baru atau ubah status akun.</p>
+      </div>
+      <button onclick="document.getElementById('addUserDialog').showModal()"
+              class="flex items-center gap-2 bg-secondary text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-all shadow-md">
+        <span class="material-symbols-outlined text-lg">person_add</span>
+        Tambah Pengguna
+      </button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low border-b border-slate-200/60">
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Nama</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Username</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Role</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Status</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Dibuat</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <% if (users.length === 0) { %>
+            <tr>
+              <td colspan="6" class="px-6 py-16 text-center text-slate-400">
+                <span class="material-symbols-outlined text-4xl block mb-2">group_off</span>
+                Belum ada pengguna terdaftar
+              </td>
+            </tr>
+            <% } %>
+
+            <% users.forEach(u => { %>
+            <%
+              const createdDate = new Date(u.created_at).toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric'});
+              const isSelf = u.id === user.id;
+            %>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                    <%= u.nama.charAt(0).toUpperCase() %>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-primary"><%= u.nama %></p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant font-mono"><%= u.username %></td>
+              <td class="px-6 py-4">
+                <% if (u.role === 'admin') { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-white uppercase">Admin</span>
+                <% } else { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary/10 text-secondary uppercase">Kasir</span>
+                <% } %>
+              </td>
+              <td class="px-6 py-4">
+                <% if (u.is_active) { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">Aktif</span>
+                <% } else { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 uppercase">Nonaktif</span>
+                <% } %>
+              </td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant"><%= createdDate %></td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-2">
+                  <!-- Reset Password -->
+                  <button onclick="openResetPassword(<%= u.id %>, '<%= u.nama.replace(/'/g, "\\'") %>')"
+                          class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-secondary hover:bg-secondary/10 transition-colors"
+                          title="Reset Password">
+                    <span class="material-symbols-outlined text-base">lock_reset</span>
+                  </button>
+                  <!-- Toggle Active -->
+                  <% if (!isSelf) { %>
+                  <form method="POST" action="/admin/users/<%= u.id %>/toggle" class="inline">
+                    <button type="submit"
+                            class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors
+                                   <%= u.is_active ? 'text-slate-400 hover:text-error hover:bg-error/10' : 'text-slate-400 hover:text-emerald-600 hover:bg-emerald-50' %>"
+                            title="<%= u.is_active ? 'Nonaktifkan' : 'Aktifkan' %>">
+                      <span class="material-symbols-outlined text-base"><%= u.is_active ? 'person_off' : 'person' %></span>
+                    </button>
+                  </form>
+                  <% } else { %>
+                  <span class="w-8 h-8 flex items-center justify-center text-slate-200" title="Tidak bisa menonaktifkan diri sendiri">
+                    <span class="material-symbols-outlined text-base">block</span>
+                  </span>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Dialog: Tambah Pengguna -->
+<dialog id="addUserDialog" class="rounded-2xl shadow-2xl w-full max-w-md p-0 border-0">
+  <div class="p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-lg font-bold text-primary">Tambah Pengguna Baru</h3>
+      <button onclick="document.getElementById('addUserDialog').close()" class="text-slate-400 hover:text-slate-600 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="/admin/users" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nama Lengkap</label>
+        <input type="text" name="nama" required placeholder="Nama lengkap"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Username</label>
+        <input type="text" name="username" required placeholder="username" autocomplete="off"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Password</label>
+        <input type="password" name="password" required placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Role</label>
+        <select name="role" class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary">
+          <option value="kasir">Kasir</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="pt-2">
+        <button type="submit" class="w-full bg-secondary text-white py-3 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+          Tambahkan
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Dialog: Reset Password -->
+<dialog id="resetPwDialog" class="rounded-2xl shadow-2xl w-full max-w-md p-0 border-0">
+  <div class="p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-lg font-bold text-primary">Reset Password</h3>
+      <button onclick="document.getElementById('resetPwDialog').close()" class="text-slate-400 hover:text-slate-600 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <p class="text-sm text-slate-500 mb-4">Reset password untuk: <strong id="resetPwName"></strong></p>
+    <form method="POST" id="resetPwForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Password Baru</label>
+        <input type="password" name="password" required placeholder="Minimal 6 karakter" minlength="6"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div class="pt-2">
+        <button type="submit" class="w-full bg-error text-white py-3 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+          Reset Password
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  // Topbar date
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Reset password dialog
+  function openResetPassword(id, nama) {
+    document.getElementById('resetPwForm').action = `/admin/users/${id}/reset-password`;
+    document.getElementById('resetPwName').textContent = nama;
+    document.getElementById('resetPwDialog').showModal();
+  }
+</script>
+</body>
+</html>

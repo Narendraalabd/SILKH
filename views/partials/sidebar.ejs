@@ -1,0 +1,58 @@
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="bi bi-bar-chart-fill"></i>
+    </div>
+    <div>
+      <div class="brand-name">SILKH</div>
+      <div class="brand-sub">PAMOR MART</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <% if (user && user.role === 'admin') { %>
+    <a href="/dashboard" class="nav-item <%= currentPath === '/dashboard' ? 'active' : '' %>">
+      <i class="bi bi-grid"></i> Dashboard
+    </a>
+    <% } %>
+
+    <div class="nav-label">Laporan</div>
+    <a href="/laporan/input" class="nav-item <%= currentPath.startsWith('/laporan/input') ? 'active' : '' %>">
+      <i class="bi bi-pencil-square"></i> Input Harian
+    </a>
+    <a href="/laporan" class="nav-item <%= currentPath === '/laporan' ? 'active' : '' %>">
+      <i class="bi bi-list-ul"></i> Daftar Laporan
+    </a>
+
+    <% if (user && user.role === 'admin') { %>
+    <div class="nav-label">Rekap</div>
+    <a href="/laporan/bulanan" class="nav-item <%= currentPath === '/laporan/bulanan' ? 'active' : '' %>">
+      <i class="bi bi-calendar-month"></i> Laporan Bulanan
+    </a>
+    <a href="/laporan/laba-rugi" class="nav-item <%= currentPath === '/laporan/laba-rugi' ? 'active' : '' %>">
+      <i class="bi bi-graph-up"></i> Laba Rugi
+    </a>
+
+    <div class="nav-label">Admin</div>
+    <a href="/admin/kategori" class="nav-item <%= currentPath.startsWith('/admin/kategori') ? 'active' : '' %>">
+      <i class="bi bi-tags"></i> Kelola Kategori
+    </a>
+    <a href="/admin/users" class="nav-item <%= currentPath.startsWith('/admin/users') ? 'active' : '' %>">
+      <i class="bi bi-people"></i> Kelola Pengguna
+    </a>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar"><%= user ? user.nama.charAt(0).toUpperCase() : '?' %></div>
+      <div>
+        <div class="user-name"><%= user ? user.nama : '' %></div>
+        <div class="user-role"><%= user ? user.role : '' %></div>
+      </div>
+    </div>
+    <a href="/logout" class="logout-btn" title="Keluar">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</div>

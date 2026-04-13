@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534", "primary-container": "#1b2a4a", "secondary": "#006876",
+            "on-primary-container": "#8392b7", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7", "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb", "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e", "outline-variant": "#c5c6cf",
+            "background": "#f7fafd", "error": "#ba1a1a",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    dialog::backdrop { background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+
+<%- include('../partials/sidebar-tw') %>
+
+<main class="ml-[220px] min-h-screen">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white flex justify-between items-center px-8 z-40 shadow-sm">
+    <h2 class="font-semibold text-lg text-[#041534]"><%= pageTitle %></h2>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+    </div>
+  </header>
+
+  <div class="pt-24 px-8 pb-12">
+
+    <% if (error) { %>
+    <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">error</span> <%= error %>
+    </div>
+    <% } %>
+    <% if (sukses) { %>
+    <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">check_circle</span> <%= sukses %>
+    </div>
+    <% } %>
+
+    <!-- Add Button -->
+    <div class="flex justify-between mb-6">
+      <div>
+        <p class="text-sm text-slate-500">Kelola kategori pendapatan dan pengeluaran per divisi usaha.</p>
+      </div>
+      <button onclick="document.getElementById('addDialog').showModal()"
+              class="flex items-center gap-2 bg-secondary text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-all shadow-md">
+        <span class="material-symbols-outlined text-lg">add</span>
+        Tambah Kategori
+      </button>
+    </div>
+
+    <%
+      const DIVISI_ICON = { toko: 'storefront', ikan_tawar: 'water', ikan_laut: 'set_meal', minyak: 'oil_barrel' };
+    %>
+
+    <!-- Divisi Tabs -->
+    <% DIVISI.forEach(div => { %>
+    <div class="bg-white rounded-xl shadow-sm mb-6 overflow-hidden">
+      <!-- Divisi Header -->
+      <div class="px-6 py-5 flex items-center gap-3 border-b border-slate-100 bg-surface-container-low">
+        <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
+          <span class="material-symbols-outlined text-secondary"><%= DIVISI_ICON[div] %></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-primary"><%= DIVISI_LABEL[div] %></h3>
+          <p class="text-xs text-slate-400">
+            <%= kategori[div].pendapatan.length %> pendapatan · <%= kategori[div].pengeluaran.length %> pengeluaran
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 divide-x divide-slate-100">
+        <!-- Pendapatan Column -->
+        <div>
+          <div class="px-6 py-3 bg-emerald-50/50 border-b border-slate-100">
+            <p class="text-xs font-bold text-emerald-700 uppercase tracking-widest flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">arrow_upward</span>
+              Pendapatan
+            </p>
+          </div>
+          <div class="divide-y divide-slate-50">
+            <% if (kategori[div].pendapatan.length === 0) { %>
+            <div class="px-6 py-4 text-sm text-slate-400 italic">Belum ada kategori</div>
+            <% } %>
+            <% kategori[div].pendapatan.forEach(k => { %>
+            <div class="px-6 py-3 flex items-center justify-between group hover:bg-slate-50 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full <%= k.is_active ? 'bg-emerald-500' : 'bg-slate-300' %>"></span>
+                <span class="text-sm font-medium text-primary <%= !k.is_active ? 'line-through text-slate-400' : '' %>">
+                  <%= k.nama_kategori %>
+                </span>
+              </div>
+              <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <!-- Edit Button -->
+                <button onclick="openEdit(<%= k.id %>, '<%= k.nama_kategori.replace(/'/g, "\\'") %>', <%= k.urutan %>)"
+                        class="w-7 h-7 flex items-center justify-center rounded text-slate-400 hover:text-secondary hover:bg-secondary/10 transition-colors">
+                  <span class="material-symbols-outlined text-base">edit</span>
+                </button>
+                <!-- Toggle Active -->
+                <form method="POST" action="/admin/kategori/<%= k.id %>/toggle" class="inline">
+                  <button type="submit"
+                          class="w-7 h-7 flex items-center justify-center rounded transition-colors
+                                 <%= k.is_active ? 'text-slate-400 hover:text-error hover:bg-error/10' : 'text-slate-400 hover:text-emerald-600 hover:bg-emerald-50' %>"
+                          title="<%= k.is_active ? 'Nonaktifkan' : 'Aktifkan' %>">
+                    <span class="material-symbols-outlined text-base"><%= k.is_active ? 'visibility_off' : 'visibility' %></span>
+                  </button>
+                </form>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Pengeluaran Column -->
+        <div>
+          <div class="px-6 py-3 bg-red-50/50 border-b border-slate-100">
+            <p class="text-xs font-bold text-error uppercase tracking-widest flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">arrow_downward</span>
+              Pengeluaran
+            </p>
+          </div>
+          <div class="divide-y divide-slate-50">
+            <% if (kategori[div].pengeluaran.length === 0) { %>
+            <div class="px-6 py-4 text-sm text-slate-400 italic">Belum ada kategori</div>
+            <% } %>
+            <% kategori[div].pengeluaran.forEach(k => { %>
+            <div class="px-6 py-3 flex items-center justify-between group hover:bg-slate-50 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full <%= k.is_active ? 'bg-error' : 'bg-slate-300' %>"></span>
+                <span class="text-sm font-medium text-primary <%= !k.is_active ? 'line-through text-slate-400' : '' %>">
+                  <%= k.nama_kategori %>
+                </span>
+              </div>
+              <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onclick="openEdit(<%= k.id %>, '<%= k.nama_kategori.replace(/'/g, "\\'") %>', <%= k.urutan %>)"
+                        class="w-7 h-7 flex items-center justify-center rounded text-slate-400 hover:text-secondary hover:bg-secondary/10 transition-colors">
+                  <span class="material-symbols-outlined text-base">edit</span>
+                </button>
+                <form method="POST" action="/admin/kategori/<%= k.id %>/toggle" class="inline">
+                  <button type="submit"
+                          class="w-7 h-7 flex items-center justify-center rounded transition-colors
+                                 <%= k.is_active ? 'text-slate-400 hover:text-error hover:bg-error/10' : 'text-slate-400 hover:text-emerald-600 hover:bg-emerald-50' %>"
+                          title="<%= k.is_active ? 'Nonaktifkan' : 'Aktifkan' %>">
+                    <span class="material-symbols-outlined text-base"><%= k.is_active ? 'visibility_off' : 'visibility' %></span>
+                  </button>
+                </form>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+
+  </div>
+</main>
+
+<!-- Dialog: Tambah Kategori -->
+<dialog id="addDialog" class="rounded-2xl shadow-2xl w-full max-w-md p-0 border-0">
+  <div class="p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-lg font-bold text-primary">Tambah Kategori Baru</h3>
+      <button onclick="document.getElementById('addDialog').close()" class="text-slate-400 hover:text-slate-600 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="/admin/kategori" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Divisi</label>
+        <select name="divisi" required class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary">
+          <% DIVISI.forEach(d => { %>
+          <option value="<%= d %>"><%= DIVISI_LABEL[d] %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Jenis</label>
+        <select name="jenis" required class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary">
+          <option value="pendapatan">Pendapatan</option>
+          <option value="pengeluaran">Pengeluaran</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nama Kategori</label>
+        <input type="text" name="nama_kategori" required placeholder="Contoh: Penjualan Toko"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Urutan</label>
+        <input type="number" name="urutan" value="0" min="0"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div class="pt-2">
+        <button type="submit" class="w-full bg-secondary text-white py-3 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+          Simpan
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Dialog: Edit Kategori -->
+<dialog id="editDialog" class="rounded-2xl shadow-2xl w-full max-w-md p-0 border-0">
+  <div class="p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-lg font-bold text-primary">Edit Kategori</h3>
+      <button onclick="document.getElementById('editDialog').close()" class="text-slate-400 hover:text-slate-600 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" id="editForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nama Kategori</label>
+        <input type="text" name="nama_kategori" id="editNama" required
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Urutan</label>
+        <input type="number" name="urutan" id="editUrutan" min="0"
+               class="w-full border border-slate-200 rounded-lg py-2.5 px-4 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary"/>
+      </div>
+      <div class="pt-2">
+        <button type="submit" class="w-full bg-secondary text-white py-3 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+          Perbarui
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  // Topbar date
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Edit dialog
+  function openEdit(id, nama, urutan) {
+    document.getElementById('editForm').action = `/admin/kategori/${id}/update`;
+    document.getElementById('editNama').value = nama;
+    document.getElementById('editUrutan').value = urutan;
+    document.getElementById('editDialog').showModal();
+  }
+</script>
+</body>
+</html>

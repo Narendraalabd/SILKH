@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534", "primary-container": "#1b2a4a", "secondary": "#006876",
+            "on-primary-container": "#8392b7", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7", "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb", "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e", "outline-variant": "#c5c6cf",
+            "background": "#f7fafd", "error": "#ba1a1a",
+            "secondary-container": "#92edff", "secondary-fixed": "#9eefff",
+            "secondary-fixed-dim": "#77d4e5", "on-secondary-container": "#006d7b",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex">
+
+<%- include('../partials/sidebar-tw') %>
+
+<main class="flex-1 ml-[220px] min-h-screen flex flex-col">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white border-b border-slate-100 flex justify-between items-center px-8 z-40 shadow-sm">
+    <div class="flex items-center gap-4">
+      <h2 class="font-semibold text-[#041534] text-lg tracking-tight"><%= pageTitle %></h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+    </div>
+  </header>
+
+  <!-- Filter Bar -->
+  <section class="mt-16 bg-white border-b border-slate-100 px-8 py-4 flex items-end gap-6 shadow-sm">
+    <form method="GET" action="/laporan/laba-rugi" class="flex items-end gap-6">
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dari Tanggal</label>
+        <div class="relative">
+          <input type="date" name="dari" value="<%= dari %>"
+                 class="w-44 border-0 bg-surface-container-low rounded-lg py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-secondary/20"/>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sampai Tanggal</label>
+        <div class="relative">
+          <input type="date" name="sampai" value="<%= sampai %>"
+                 class="w-44 border-0 bg-surface-container-low rounded-lg py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-secondary/20"/>
+        </div>
+      </div>
+      <button type="submit"
+              class="bg-[#006876] text-white px-8 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-secondary/10 hover:translate-y-[-1px] active:translate-y-0 transition-all">
+        Tampilkan
+      </button>
+    </form>
+  </section>
+
+  <!-- Content Grid -->
+  <%
+    const rp = (n) => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+    const DIVISI_LABEL = { toko: 'Toko', ikan_tawar: 'Ikan Tawar', ikan_laut: 'Ikan Laut', minyak: 'Minyak' };
+    const DIVISI_ICON  = { toko: 'storefront', ikan_tawar: 'water', ikan_laut: 'set_meal', minyak: 'oil_barrel' };
+  %>
+
+  <div class="p-8 grid grid-cols-12 gap-8 bg-background flex-1">
+    <!-- Left Column: Summary (4 cols) -->
+    <div class="col-span-4 flex flex-col gap-8">
+      <!-- Ringkasan Periode Card -->
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+        <div class="flex items-center gap-2 mb-8">
+          <span class="w-1.5 h-6 bg-[#006876] rounded-full"></span>
+          <h3 class="text-sm font-bold text-primary tracking-tight">Ringkasan Periode</h3>
+        </div>
+        <div class="space-y-8">
+          <div class="space-y-1">
+            <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest">Total Pendapatan Kotor</p>
+            <p class="text-2xl font-extrabold text-[#041534]"><%= rp(grandPendapatan) %></p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest">Total Pengeluaran</p>
+            <p class="text-2xl font-extrabold text-error"><%= rp(grandPengeluaran) %></p>
+          </div>
+          <div class="py-4"><div class="h-px w-full bg-slate-100"></div></div>
+          <div class="space-y-2 p-6 bg-secondary-container/10 rounded-xl border border-secondary/5">
+            <p class="text-[11px] text-secondary font-bold uppercase tracking-widest text-center">LABA BERSIH</p>
+            <p class="text-4xl font-black text-[#006876] text-center tracking-tighter"><%= rp(grandLabaRugi) %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proporsi Card -->
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100 flex-1">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-sm font-bold text-primary tracking-tight">Proporsi Pendapatan</h3>
+        </div>
+        <div class="space-y-3">
+          <% DIVISI.forEach(div => { %>
+          <%
+            const pct = grandPendapatan > 0 ? Math.round((divisiDetail[div].totalPendapatan / grandPendapatan) * 100) : 0;
+          %>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="text-slate-600"><%= DIVISI_LABEL[div] %></span>
+              <span class="font-bold text-primary"><%= pct %>%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-secondary rounded-full transition-all duration-500" style="width: <%= pct %>%"></div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Detail (8 cols) -->
+    <div class="col-span-8 flex flex-col gap-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-8 py-6 border-b border-slate-50 bg-slate-50/50 flex justify-between items-center">
+          <h3 class="text-base font-bold text-primary">Rincian Per Divisi</h3>
+          <span class="text-xs text-slate-500 font-medium italic">
+            <%= new Date(dari).toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'}) %> —
+            <%= new Date(sampai).toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'}) %>
+          </span>
+        </div>
+
+        <% DIVISI.forEach((div, idx) => { %>
+        <div class="<%= idx > 0 ? 'mt-2' : '' %>">
+          <div class="px-8 py-4 bg-secondary/5 flex items-center justify-between border-y border-secondary/10">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary"><%= DIVISI_ICON[div] %></span>
+              <h4 class="text-sm font-extrabold text-secondary tracking-wide uppercase"><%= DIVISI_LABEL[div] %></h4>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-secondary font-bold uppercase tracking-widest leading-none mb-1">Subtotal Pendapatan</p>
+              <p class="text-sm font-black text-secondary"><%= rp(divisiDetail[div].totalPendapatan) %></p>
+            </div>
+          </div>
+
+          <% if (divisiDetail[div].pendapatan.length > 0) { %>
+          <table class="w-full text-sm">
+            <tbody class="divide-y divide-slate-50">
+              <% divisiDetail[div].pendapatan.forEach(item => { %>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-8 py-4 text-slate-600 font-medium"><%= item.nama %></td>
+                <td class="px-8 py-4 text-right font-bold text-primary"><%= rp(item.total) %></td>
+              </tr>
+              <% }) %>
+              <% if (divisiDetail[div].pengeluaran.length > 0) { %>
+              <% divisiDetail[div].pengeluaran.forEach(item => { %>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-8 py-4 text-slate-600 font-medium"><%= item.nama %></td>
+                <td class="px-8 py-4 text-right font-bold text-error">-<%= rp(item.total) %></td>
+              </tr>
+              <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+          <% } else { %>
+          <div class="px-8 py-4 text-sm text-slate-400 italic">Tidak ada data</div>
+          <% } %>
+        </div>
+        <% }) %>
+
+        <!-- Grand Total -->
+        <div class="p-8 bg-slate-900 text-white flex justify-between items-center mt-2">
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">GRAND TOTAL PENDAPATAN</p>
+            <p class="text-xs text-slate-500 italic mt-0.5">(Toko + Ikan Tawar + Ikan Laut + Minyak)</p>
+          </div>
+          <div class="text-right">
+            <h4 class="text-2xl font-black text-secondary-fixed-dim"><%= rp(grandPendapatan) %></h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Insight Cards -->
+      <div class="grid grid-cols-2 gap-6">
+        <div class="bg-primary p-6 rounded-xl relative overflow-hidden group">
+          <div class="relative z-10">
+            <p class="text-[10px] text-on-primary-container font-bold uppercase tracking-widest mb-1">Status Operasional</p>
+            <h5 class="text-white font-bold mb-4">Efisiensi Biaya</h5>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: <%= efisiensi %>%"></div>
+              </div>
+              <span class="text-[10px] font-bold text-white"><%= efisiensi %>% Optimal</span>
+            </div>
+          </div>
+          <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-9xl text-white">insights</span>
+          </div>
+        </div>
+        <div class="bg-surface-container-high p-6 rounded-xl flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-secondary shadow-sm">
+            <span class="material-symbols-outlined">verified</span>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-primary">Laporan Teranalisis</p>
+            <p class="text-[10px] text-slate-500">Data diambil dari laporan harian yang sudah tersimpan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+</script>
+</body>
+</html>

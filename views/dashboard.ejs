@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534", "primary-container": "#1b2a4a", "secondary": "#006876",
+            "on-primary-container": "#8392b7", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7", "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb", "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e", "outline-variant": "#c5c6cf",
+            "background": "#f7fafd", "error": "#ba1a1a",
+            "secondary-container": "#92edff", "secondary-fixed": "#9eefff",
+            "secondary-fixed-dim": "#77d4e5",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+
+<%- include('partials/sidebar-tw') %>
+
+<main class="ml-[220px] min-h-screen">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white flex justify-between items-center px-8 z-40 shadow-sm border-b border-slate-100">
+    <h2 class="font-semibold text-lg text-[#041534]"><%= pageTitle %></h2>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-100">
+        <div class="text-right">
+          <p class="text-xs font-bold text-primary"><%= user.nama %></p>
+          <p class="text-[10px] text-slate-500 capitalize"><%= user.role %></p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="pt-24 px-8 pb-12">
+
+    <%
+      const rp = (n) => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+      const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const DIVISI_LABEL = { toko: 'Toko', ikan_tawar: 'Ikan Tawar', ikan_laut: 'Ikan Laut', minyak: 'Minyak' };
+      const DIVISI_ICON  = { toko: 'storefront', ikan_tawar: 'water', ikan_laut: 'set_meal', minyak: 'oil_barrel' };
+    %>
+
+    <!-- Welcome Banner -->
+    <div class="bg-primary rounded-2xl p-8 mb-8 relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[10px] font-bold text-on-primary-container uppercase tracking-widest mb-2">SELAMAT DATANG</p>
+        <h2 class="text-2xl font-bold text-white mb-1">Halo, <span class="text-secondary-fixed-dim"><%= user.nama %></span>!</h2>
+        <p class="text-sm text-on-primary-container">
+          Ini adalah ringkasan keuangan Pamor Mart untuk bulan <strong class="text-white"><%= namaBulan[bulan-1] %> <%= tahun %></strong>.
+        </p>
+      </div>
+      <div class="absolute right-0 top-0 w-64 h-full opacity-[0.03]">
+        <span class="material-symbols-outlined text-white" style="font-size: 260px">analytics</span>
+      </div>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      <!-- Card 1: Total Laporan -->
+      <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-50 flex items-start justify-between hover:shadow transition-shadow">
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Laporan Bulan Ini</p>
+          <h3 class="text-3xl font-extrabold text-primary"><%= totalLaporan %></h3>
+          <p class="text-[10px] text-slate-400 mt-1">laporan harian</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary">description</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Pendapatan -->
+      <div class="bg-secondary rounded-xl shadow-lg p-6 relative overflow-hidden hover:shadow-xl transition-shadow">
+        <div class="absolute right-0 top-0 w-28 h-28 bg-white/5 rounded-full -mr-8 -mt-8"></div>
+        <div class="relative z-10">
+          <p class="text-[10px] font-bold text-secondary-fixed-dim uppercase tracking-widest mb-1">Total Pendapatan</p>
+          <h3 class="text-2xl font-extrabold text-white"><%= rp(totalPendapatan) %></h3>
+          <p class="text-[10px] text-secondary-fixed-dim mt-1"><%= namaBulan[bulan-1] %> <%= tahun %></p>
+        </div>
+      </div>
+
+      <!-- Card 3: Total Pengeluaran -->
+      <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-50 flex items-start justify-between hover:shadow transition-shadow">
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Pengeluaran</p>
+          <h3 class="text-2xl font-extrabold text-error"><%= rp(totalPengeluaran) %></h3>
+          <p class="text-[10px] text-slate-400 mt-1"><%= namaBulan[bulan-1] %> <%= tahun %></p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center">
+          <span class="material-symbols-outlined text-error">trending_down</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Laba Bersih -->
+      <div class="bg-primary rounded-xl shadow-lg p-6 relative overflow-hidden hover:shadow-xl transition-shadow">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-secondary/10 rounded-full -mr-6 -mt-6"></div>
+        <div class="relative z-10">
+          <p class="text-[10px] font-bold text-on-primary-container uppercase tracking-widest mb-1">Laba Bersih</p>
+          <h3 class="text-2xl font-extrabold <%= labaBersih >= 0 ? 'text-secondary-fixed-dim' : 'text-red-400' %>"><%= rp(labaBersih) %></h3>
+          <p class="text-[10px] text-on-primary-container mt-1">estimasi bulan ini</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+      <!-- Left: Ringkasan Hari Ini (2/3 width) -->
+      <div class="xl:col-span-2 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-50 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary">today</span>
+              <h3 class="text-sm font-bold text-primary">Ringkasan Hari Ini</h3>
+            </div>
+            <a href="/laporan/input" class="flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline">
+              <span class="material-symbols-outlined text-sm">edit_note</span>
+              Input Laporan
+            </a>
+          </div>
+
+          <% if (ringkasanHariIni) { %>
+          <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <% DIVISI.forEach(div => { %>
+            <div class="bg-surface-container-low rounded-xl p-4 flex flex-col">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-secondary"><%= DIVISI_ICON[div] %></span>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><%= DIVISI_LABEL[div] %></p>
+              </div>
+              <p class="text-xs text-slate-500 mb-0.5">Pendapatan</p>
+              <p class="text-sm font-bold text-primary mb-2"><%= rp(ringkasanHariIni[div].totalPendapatan) %></p>
+              <p class="text-xs text-slate-500 mb-0.5">Pengeluaran</p>
+              <p class="text-sm font-bold text-error mb-2"><%= rp(ringkasanHariIni[div].totalPengeluaran) %></p>
+              <div class="mt-auto pt-3 border-t border-slate-200">
+                <p class="text-[10px] text-slate-400 mb-0.5">Laba/Rugi</p>
+                <p class="text-sm font-extrabold <%= ringkasanHariIni[div].labaRugi >= 0 ? 'text-secondary' : 'text-error' %>">
+                  <%= rp(ringkasanHariIni[div].labaRugi) %>
+                </p>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+
+          <!-- Summary Row -->
+          <div class="px-6 pb-6">
+            <div class="bg-primary rounded-xl p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] text-on-primary-container uppercase tracking-widest mb-0.5">Jumlah Uang Diterima</p>
+                <p class="text-lg font-extrabold text-white"><%= rp(ringkasanHariIni.jumlahUangDiterima) %></p>
+              </div>
+              <div class="grid grid-cols-3 gap-6 text-right">
+                <div>
+                  <p class="text-[10px] text-on-primary-container uppercase tracking-wider">QRIS</p>
+                  <p class="text-sm font-bold text-white"><%= rp(ringkasanHariIni.uangQris) %></p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-on-primary-container uppercase tracking-wider">Kas</p>
+                  <p class="text-sm font-bold text-white"><%= rp(ringkasanHariIni.kasKembalian) %></p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-on-primary-container uppercase tracking-wider">Cash</p>
+                  <p class="text-sm font-bold text-secondary-fixed-dim"><%= rp(ringkasanHariIni.uangCash) %></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% } else { %>
+          <div class="p-12 text-center">
+            <span class="material-symbols-outlined text-5xl text-slate-200 mb-3 block">event_busy</span>
+            <p class="text-sm text-slate-400 mb-4">Belum ada laporan untuk hari ini.</p>
+            <a href="/laporan/input" class="inline-flex items-center gap-2 bg-secondary text-white px-6 py-2.5 rounded-lg text-sm font-bold hover:opacity-90 transition-opacity shadow-md">
+              <span class="material-symbols-outlined text-lg">add</span>
+              Buat Laporan Sekarang
+            </a>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right: Recent Reports (1/3 width) -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-50 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-slate-400">history</span>
+              <h3 class="text-sm font-bold text-primary">Laporan Terakhir</h3>
+            </div>
+            <a href="/laporan" class="text-xs font-bold text-secondary hover:underline">Lihat Semua →</a>
+          </div>
+          <div class="divide-y divide-slate-50">
+            <% if (recentRows.length === 0) { %>
+            <div class="px-6 py-8 text-center text-slate-400 text-sm">
+              <span class="material-symbols-outlined text-3xl block mb-2">inventory_2</span>
+              Belum ada laporan
+            </div>
+            <% } %>
+            <% recentRows.forEach(r => { %>
+            <%
+              const tgl = new Date(r.tanggal);
+              const tglStr = tgl.toLocaleDateString('id-ID', {day:'2-digit', month:'short'});
+              const hariNama = NAMA_HARI[tgl.toLocaleDateString('en-US', {weekday:'long'})] || '';
+            %>
+            <a href="/laporan/<%= r.id %>" class="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50 transition-colors group">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold
+                            <%= r.status === 'terkunci' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' %>">
+                  <%= tgl.getDate() %>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-primary"><%= tglStr %> · <%= hariNama %></p>
+                  <p class="text-[10px] text-slate-400"><%= r.nama_kasir || '-' %></p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-bold text-primary"><%= rp(parseFloat(r.total_pendapatan)) %></p>
+                <p class="text-[10px] text-slate-400 capitalize"><%= r.status %></p>
+              </div>
+            </a>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="bg-surface-container-low rounded-xl p-5 space-y-3">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Aksi Cepat</h4>
+          <a href="/laporan/input" class="flex items-center gap-3 p-3 bg-white rounded-lg hover:shadow-sm transition-shadow group">
+            <div class="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center">
+              <span class="material-symbols-outlined text-secondary text-lg">edit_note</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-primary group-hover:text-secondary transition-colors">Input Laporan Harian</p>
+              <p class="text-[10px] text-slate-400">Catat pendapatan & pengeluaran</p>
+            </div>
+          </a>
+          <% if (user.role === 'admin') { %>
+          <a href="/laporan/bulanan?bulan=<%= bulan %>&tahun=<%= tahun %>" class="flex items-center gap-3 p-3 bg-white rounded-lg hover:shadow-sm transition-shadow group">
+            <div class="w-9 h-9 rounded-lg bg-primary/5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary text-lg">calendar_month</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-primary group-hover:text-secondary transition-colors">Laporan Bulanan</p>
+              <p class="text-[10px] text-slate-400">Rekap <%= namaBulan[bulan-1] %></p>
+            </div>
+          </a>
+          <a href="/laporan/laba-rugi" class="flex items-center gap-3 p-3 bg-white rounded-lg hover:shadow-sm transition-shadow group">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-emerald-600 text-lg">trending_up</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-primary group-hover:text-secondary transition-colors">Laba Rugi</p>
+              <p class="text-[10px] text-slate-400">Analisis profitabilitas</p>
+            </div>
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+</script>
+</body>
+</html>

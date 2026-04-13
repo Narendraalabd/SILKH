@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534", "primary-container": "#1b2a4a", "secondary": "#006876",
+            "on-primary-container": "#8392b7", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7", "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb", "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e", "outline-variant": "#c5c6cf",
+            "background": "#f7fafd", "error": "#ba1a1a",
+            "secondary-container": "#92edff", "secondary-fixed": "#9eefff",
+            "on-secondary-container": "#006d7b", "primary-fixed-dim": "#b7c6ee",
+            "tertiary-fixed": "#ffddb0", "on-tertiary-fixed": "#281800",
+            "on-error-container": "#93000a", "secondary-fixed-dim": "#77d4e5",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-[#f4f7fa] text-on-surface antialiased">
+
+<%- include('../partials/sidebar-tw') %>
+
+<main class="ml-[220px] min-h-screen">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white flex justify-between items-center px-8 z-40 shadow-sm border-b border-slate-100">
+    <div class="flex items-center gap-4">
+      <h2 class="text-lg font-bold text-[#041534] tracking-tight"><%= pageTitle %></h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-100">
+        <div class="text-right">
+          <p class="text-xs font-bold text-primary"><%= user.nama %></p>
+          <p class="text-[10px] text-slate-500 capitalize"><%= user.role %></p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter Bar -->
+  <section class="mt-16 bg-white px-8 py-4 flex items-center justify-between shadow-sm sticky top-16 z-30 border-b border-slate-100">
+    <form method="GET" action="/laporan/bulanan" class="flex items-center gap-4">
+      <div class="flex flex-col">
+        <label class="text-[10px] font-bold text-slate-400 uppercase mb-1">Bulan</label>
+        <select name="bulan" class="bg-surface-container-low border-none rounded-lg text-sm font-semibold text-primary py-1.5 pl-3 pr-8 focus:ring-2 focus:ring-secondary cursor-pointer">
+          <% const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; %>
+          <% namaBulan.forEach((nb, i) => { %>
+          <option value="<%= i+1 %>" <%= bulan === i+1 ? 'selected' : '' %>><%= nb %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="flex flex-col">
+        <label class="text-[10px] font-bold text-slate-400 uppercase mb-1">Tahun</label>
+        <select name="tahun" class="bg-surface-container-low border-none rounded-lg text-sm font-semibold text-primary py-1.5 pl-3 pr-8 focus:ring-2 focus:ring-secondary cursor-pointer">
+          <% for (let y = new Date().getFullYear(); y >= 2025; y--) { %>
+          <option value="<%= y %>" <%= tahun === y ? 'selected' : '' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <button type="submit" class="mt-5 bg-secondary text-white px-6 py-1.5 rounded-lg text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">search</span>
+        Tampilkan
+      </button>
+    </form>
+  </section>
+
+  <div class="p-8 space-y-6">
+    <%
+      const rp = (n) => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+      const bulanNama = namaBulan[bulan - 1];
+    %>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Card 1: Total Hari -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-50 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Hari Diinput</p>
+          <h3 class="text-3xl font-bold text-primary"><%= totalHariInput %> <span class="text-sm font-normal text-slate-400">hari</span></h3>
+        </div>
+        <div class="w-12 h-12 bg-surface-container rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary">calendar_today</span>
+        </div>
+      </div>
+      <!-- Card 2: Total Pendapatan -->
+      <div class="bg-primary p-6 rounded-xl shadow-lg relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-32 h-32 bg-secondary opacity-10 rounded-full -mr-16 -mt-16"></div>
+        <div class="z-10 relative">
+          <p class="text-[10px] font-bold text-primary-fixed-dim uppercase tracking-widest mb-1">Total Pendapatan</p>
+          <h3 class="text-2xl font-bold text-white"><%= rp(grandPendapatan) %></h3>
+        </div>
+        <div class="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center z-10 absolute right-6 top-6">
+          <span class="material-symbols-outlined text-white">trending_up</span>
+        </div>
+      </div>
+      <!-- Card 3: Total Laba -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-50 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Laba Bersih</p>
+          <h3 class="text-3xl font-bold text-secondary"><%= rp(grandLabaRugi) %></h3>
+        </div>
+        <div class="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table 1: Rekap Per Divisi -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-50 flex justify-between items-center">
+        <h3 class="text-base font-bold text-primary">Rekap Per Divisi — <%= bulanNama %> <%= tahun %></h3>
+        <span class="px-3 py-1 bg-surface-container text-[10px] font-bold text-primary rounded-full uppercase tracking-tight">Financial Overview</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low">
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-wider">Divisi</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-wider">Total Pendapatan</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-wider">Total Pengeluaran</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-wider">Total Laba/Rugi</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-wider">Saldo Akhir Bulan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <%
+              const DIVISI_LABEL = { toko: 'Toko', ikan_tawar: 'Ikan Tawar', ikan_laut: 'Ikan Laut', minyak: 'Minyak' };
+              let grandSaldo = 0;
+              DIVISI.forEach(div => { grandSaldo += rekap[div].saldoAkhir; });
+            %>
+            <% DIVISI.forEach(div => { %>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-6 py-4 text-sm font-semibold text-primary"><%= DIVISI_LABEL[div] %></td>
+              <td class="px-6 py-4 text-sm text-slate-600 font-medium"><%= rp(rekap[div].pendapatan) %></td>
+              <td class="px-6 py-4 text-sm text-error font-medium"><%= rp(rekap[div].pengeluaran) %></td>
+              <td class="px-6 py-4 text-sm text-secondary font-bold"><%= rp(rekap[div].labaRugi) %></td>
+              <td class="px-6 py-4 text-sm text-primary font-bold"><%= rp(rekap[div].saldoAkhir) %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+          <tfoot>
+            <tr class="bg-primary">
+              <td class="px-6 py-4 text-sm font-bold text-white uppercase">TOTAL</td>
+              <td class="px-6 py-4 text-sm font-bold text-white"><%= rp(grandPendapatan) %></td>
+              <td class="px-6 py-4 text-sm font-bold text-white"><%= rp(grandPengeluaran) %></td>
+              <td class="px-6 py-4 text-sm font-bold text-secondary-fixed-dim"><%= rp(grandLabaRugi) %></td>
+              <td class="px-6 py-4 text-sm font-bold text-white"><%= rp(grandSaldo) %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Table 2: Rekap Harian -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-50 flex items-center gap-3">
+        <span class="material-symbols-outlined text-slate-400">history</span>
+        <h3 class="text-base font-bold text-primary">Rekap Harian</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100">
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tanggal</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toko</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ikan Tawar</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ikan Laut</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Minyak</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <% if (harianDetail.length === 0) { %>
+            <tr>
+              <td colspan="7" class="px-6 py-12 text-center text-slate-400">
+                <span class="material-symbols-outlined text-3xl block mb-2">inbox</span>
+                Belum ada data untuk bulan ini
+              </td>
+            </tr>
+            <% } %>
+            <% harianDetail.forEach(h => { %>
+            <%
+              const tgl = new Date(h.tanggal);
+              const tglStr = tgl.toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+            %>
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-6 py-3 text-sm font-medium text-primary"><%= tglStr %></td>
+              <td class="px-6 py-3 text-xs text-slate-600"><%= rp(h.divisi.toko || 0) %></td>
+              <td class="px-6 py-3 text-xs text-slate-600"><%= rp(h.divisi.ikan_tawar || 0) %></td>
+              <td class="px-6 py-3 text-xs text-slate-600"><%= rp(h.divisi.ikan_laut || 0) %></td>
+              <td class="px-6 py-3 text-xs text-slate-600"><%= rp(h.divisi.minyak || 0) %></td>
+              <td class="px-6 py-3 text-sm font-bold text-primary"><%= rp(h.totalHari) %></td>
+              <td class="px-6 py-3">
+                <% if (h.status === 'terkunci') { %>
+                <span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-200 uppercase">Terkunci</span>
+                <% } else { %>
+                <span class="bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold px-2 py-0.5 rounded uppercase">Draft</span>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+</script>
+</body>
+</html>

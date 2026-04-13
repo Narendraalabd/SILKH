@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><%- include('../partials/head') %></head>
+<body>
+<div class="app-wrapper">
+  <%- include('../partials/sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/topbar') %>
+    <div class="page-content">
+
+      <% if (error) { %>
+      <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i><span><%= error %></span>
+      </div>
+      <% } %>
+      <% if (sukses) { %>
+      <div class="alert alert-success d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-check-circle-fill"></i><span><%= sukses %></span>
+      </div>
+      <% } %>
+
+      <form method="POST" action="/laporan/input" id="formLaporan">
+
+        <%# ── CARD 1: Informasi Umum ── %>
+        <div class="card-silkh mb-3">
+          <div class="card-silkh-header">Informasi Umum</div>
+          <div class="card-silkh-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Tanggal</label>
+                <input type="date" name="tanggal" class="form-control"
+                  value="<%= laporan ? laporan.tanggal : tanggal %>"
+                  <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %> required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Nama Kasir</label>
+                <input type="text" name="nama_kasir" class="form-control"
+                  placeholder="cth: Rafa, Anjani"
+                  value="<%= laporan ? laporan.nama_kasir : '' %>"
+                  <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %>>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">Nama Karyawan</label>
+                <input type="text" name="nama_karyawan" class="form-control"
+                  placeholder="cth: Rafa, Anjani, Adit"
+                  value="<%= laporan ? laporan.nama_karyawan : '' %>"
+                  <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %>>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%# ── CARD per Divisi ── %>
+        <% const huruf = { toko: 'A', ikan_tawar: 'B', ikan_laut: 'C', minyak: 'D' } %>
+        <% for (const div of DIVISI) { %>
+        <%
+          const katPen = kategori[div].pendapatan;
+          const katKel = kategori[div].pengeluaran;
+
+          // Data existing (saat edit)
+          const existPen = laporan ? laporan.pendapatan.filter(p => p.divisi === div) : [];
+          const existKel = laporan ? laporan.pengeluaran.filter(k => k.divisi === div) : [];
+
+          // Kalau belum ada data, tampilkan baris kosong untuk semua kategori default
+          const rowsPen = existPen.length > 0 ? existPen : katPen.map(k => ({ id_kategori: k.id, jumlah: 0 }));
+          const rowsKel = existKel.length > 0 ? existKel : katKel.map(k => ({ id_kategori: k.id, jumlah: 0 }));
+        %>
+
+        <div class="card-silkh mb-3">
+          <div class="card-silkh-header d-flex align-items-center gap-2">
+            <span class="divisi-badge"><%= huruf[div] %></span>
+            <%= LABEL[div] %>
+            <span class="badge ms-auto" style="background:<%= laporan && laporan.status === 'terkunci' ? '#059669' : '#D97706' %>">
+              <%= laporan && laporan.status === 'terkunci' ? 'Terkunci' : 'Draft' %>
+            </span>
+          </div>
+          <div class="card-silkh-body">
+
+            <%# Tabel Pendapatan %>
+            <div class="mb-3">
+              <div class="section-label">Pendapatan</div>
+              <table class="table-form" id="tbl-pen-<%= div %>">
+                <thead>
+                  <tr>
+                    <th style="width:44px">No</th>
+                    <th>Kategori</th>
+                    <th style="width:180px">Nominal (Rp)</th>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <th style="width:44px"></th>
+                    <% } %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% rowsPen.forEach((row, i) => { %>
+                  <tr>
+                    <td class="text-center text-muted"><%= i + 1 %></td>
+                    <td>
+                      <select name="pen_<%= div %>_kategori[]" class="form-select form-select-sm"
+                        onchange="hitungDivisi('<%= div %>')"
+                        <%= laporan && laporan.status === 'terkunci' ? 'disabled' : '' %>>
+                        <option value="">— Pilih Kategori —</option>
+                        <% katPen.forEach(k => { %>
+                        <option value="<%= k.id %>" <%= row.id_kategori == k.id ? 'selected' : '' %>>
+                          <%= k.nama_kategori %>
+                        </option>
+                        <% }) %>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" name="pen_<%= div %>_jumlah[]"
+                        class="form-control form-control-sm text-end nominal-input"
+                        value="<%= row.jumlah > 0 ? row.jumlah.toLocaleString('id-ID') : '' %>"
+                        placeholder="0"
+                        oninput="formatNominal(this); hitungDivisi('<%= div %>')"
+                        <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %>>
+                    </td>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <td class="text-center">
+                      <button type="button" class="btn-hapus-baris" onclick="hapusBaris(this, '<%= div %>')">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                    </td>
+                    <% } %>
+                  </tr>
+                  <% }) %>
+                </tbody>
+                <tfoot>
+                  <tr class="tr-total">
+                    <td colspan="2" class="text-end pe-2"><strong>Jumlah Pendapatan</strong></td>
+                    <td>
+                      <div class="field-readonly text-end" id="total-pen-<%= div %>">Rp 0</div>
+                    </td>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <td></td>
+                    <% } %>
+                  </tr>
+                </tfoot>
+              </table>
+              <% if (!(laporan && laporan.status === 'terkunci')) { %>
+              <button type="button" class="btn-tambah-baris mt-2"
+                onclick="tambahBarisPendapatan('<%= div %>', <%= JSON.stringify(katPen) %>)">
+                <i class="bi bi-plus-circle"></i> Tambah Baris
+              </button>
+              <% } %>
+            </div>
+
+            <%# Tabel Pengeluaran %>
+            <div class="mb-3">
+              <div class="section-label">Pengeluaran</div>
+              <table class="table-form" id="tbl-kel-<%= div %>">
+                <thead>
+                  <tr>
+                    <th style="width:44px">No</th>
+                    <th>Kategori</th>
+                    <th style="width:180px">Nominal (Rp)</th>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <th style="width:44px"></th>
+                    <% } %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% rowsKel.forEach((row, i) => { %>
+                  <tr>
+                    <td class="text-center text-muted"><%= i + 1 %></td>
+                    <td>
+                      <select name="kel_<%= div %>_kategori[]" class="form-select form-select-sm"
+                        onchange="hitungDivisi('<%= div %>')"
+                        <%= laporan && laporan.status === 'terkunci' ? 'disabled' : '' %>>
+                        <option value="">— Pilih Kategori —</option>
+                        <% katKel.forEach(k => { %>
+                        <option value="<%= k.id %>" <%= row.id_kategori == k.id ? 'selected' : '' %>>
+                          <%= k.nama_kategori %>
+                        </option>
+                        <% }) %>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" name="kel_<%= div %>_jumlah[]"
+                        class="form-control form-control-sm text-end nominal-input"
+                        value="<%= row.jumlah > 0 ? row.jumlah.toLocaleString('id-ID') : '' %>"
+                        placeholder="0"
+                        oninput="formatNominal(this); hitungDivisi('<%= div %>')"
+                        <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %>>
+                    </td>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <td class="text-center">
+                      <button type="button" class="btn-hapus-baris" onclick="hapusBaris(this, '<%= div %>')">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                    </td>
+                    <% } %>
+                  </tr>
+                  <% }) %>
+                </tbody>
+                <tfoot>
+                  <tr class="tr-total">
+                    <td colspan="2" class="text-end pe-2"><strong>Jumlah Pengeluaran</strong></td>
+                    <td>
+                      <div class="field-readonly text-end" id="total-kel-<%= div %>">Rp 0</div>
+                    </td>
+                    <% if (!(laporan && laporan.status === 'terkunci')) { %>
+                    <td></td>
+                    <% } %>
+                  </tr>
+                </tfoot>
+              </table>
+              <% if (!(laporan && laporan.status === 'terkunci')) { %>
+              <button type="button" class="btn-tambah-baris mt-2"
+                onclick="tambahBarisKeluar('<%= div %>', <%= JSON.stringify(katKel) %>)">
+                <i class="bi bi-plus-circle"></i> Tambah Baris
+              </button>
+              <% } %>
+            </div>
+
+            <%# Ringkasan Divisi %>
+            <div class="divisi-summary">
+              <div class="summary-item">
+                <div class="summary-label">Saldo Kemarin</div>
+                <div class="summary-value text-muted" id="saldo-kemarin-<%= div %>">
+                  Rp <%= saldoKemarin[div].toLocaleString('id-ID') %>
+                </div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">Laba/Rugi Hari Ini</div>
+                <div class="summary-value" id="laba-rugi-<%= div %>">Rp 0</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">Saldo Hari Ini</div>
+                <div class="summary-value text-teal fw-bold" id="saldo-hari-ini-<%= div %>">
+                  Rp <%= saldoKemarin[div].toLocaleString('id-ID') %>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <% } %>
+
+        <%# ── CARD Rekap Akhir ── %>
+        <div class="card-silkh mb-4">
+          <div class="card-silkh-header" style="background:var(--navy);color:#fff">Rekap Akhir</div>
+          <div class="card-silkh-body">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="form-label">Uang QRIS</label>
+                <input type="text" name="uang_qris" id="uangQrisInput"
+                  class="form-control nominal-input text-end"
+                  value="<%= laporan ? laporan.uang_qris.toLocaleString('id-ID') : '0' %>"
+                  oninput="formatNominal(this); hitungRekap()"
+                  <%= laporan && laporan.status === 'terkunci' ? 'readonly' : '' %>>
+
+                <label class="form-label mt-3">Uang Kas Kembalian</label>
+                <div class="field-readonly text-end">
+                  Rp <%= (500000).toLocaleString('id-ID') %>
+                  <small class="text-muted ms-2">(tetap)</small>
+                </div>
+              </div>
+              <div class="col-md-7">
+                <div class="rekap-box">
+                  <div class="rekap-row">
+                    <span>Jumlah Uang Diterima</span>
+                    <strong id="recap-diterima">Rp 0</strong>
+                  </div>
+                  <div class="rekap-row">
+                    <span>Uang QRIS</span>
+                    <span id="recap-qris">Rp 0</span>
+                  </div>
+                  <div class="rekap-row">
+                    <span>Uang Kas Kembalian</span>
+                    <span>Rp 500.000</span>
+                  </div>
+                  <div class="rekap-divider"></div>
+                  <div class="rekap-row rekap-row-total">
+                    <span>Uang Cash</span>
+                    <strong id="recap-cash" class="text-teal">Rp 0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%# ── Tombol Aksi ── %>
+        <% if (!(laporan && laporan.status === 'terkunci')) { %>
+        <div class="sticky-action-bar">
+          <span class="text-muted" id="lastSaved">
+            <% if (laporan) { %>
+            Terakhir disimpan: <%= new Date(laporan.updated_at || laporan.created_at).toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'}) %>
+            <% } else { %>
+            Belum tersimpan
+            <% } %>
+          </span>
+          <div class="d-flex gap-2">
+            <button type="submit" name="action" value="simpan" class="btn btn-outline-primary">
+              <i class="bi bi-floppy me-1"></i>Simpan Draft
+            </button>
+            <% if (user && user.role === 'admin') { %>
+            <button type="submit" name="action" value="kunci"
+              class="btn btn-primary"
+              onclick="return confirm('Kunci laporan ini? Laporan yang terkunci tidak bisa diedit lagi.')">
+              <i class="bi bi-lock me-1"></i>Simpan & Kunci
+            </button>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/laporan-input.js"></script>
+<script>
+  // Data saldo kemarin dari server — dipakai JavaScript untuk kalkulasi real-time
+  const SALDO_KEMARIN = <%- JSON.stringify(saldoKemarin) %>;
+  const KAS_KEMBALIAN = 500000;
+  const DIVISI_LIST   = <%- JSON.stringify(DIVISI) %>;
+
+  // Hitung semua divisi saat halaman pertama kali dibuka
+  document.addEventListener('DOMContentLoaded', () => {
+    DIVISI_LIST.forEach(div => hitungDivisi(div));
+    hitungRekap();
+  });
+</script>
+</body>
+</html>

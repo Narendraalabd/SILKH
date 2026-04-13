@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041534",
+            "primary-container": "#1b2a4a",
+            "secondary": "#006876",
+            "on-primary-container": "#8392b7",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f4f7",
+            "surface-container": "#ebeef1",
+            "surface-container-high": "#e5e8eb",
+            "on-surface": "#181c1e",
+            "on-surface-variant": "#45464e",
+            "outline-variant": "#c5c6cf",
+            "background": "#f7fafd",
+            "error": "#ba1a1a",
+          },
+          borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+
+<%- include('../partials/sidebar-tw') %>
+
+<main class="ml-[220px] min-h-screen">
+  <!-- TopBar -->
+  <header class="fixed top-0 right-0 w-[calc(100%-220px)] h-16 bg-white flex items-center justify-between px-8 z-40 shadow-sm">
+    <h2 class="font-semibold text-lg text-[#041534]"><%= pageTitle %></h2>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-slate-500" id="topbarDate"></span>
+    </div>
+  </header>
+
+  <div class="pt-24 px-8 pb-12">
+
+    <% if (error) { %>
+    <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">error</span> <%= error %>
+    </div>
+    <% } %>
+    <% if (sukses) { %>
+    <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">check_circle</span> <%= sukses %>
+    </div>
+    <% } %>
+
+    <!-- Filter Bar -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <form method="GET" action="/laporan" class="flex items-center gap-4 flex-wrap">
+        <!-- Pilih Bulan & Tahun -->
+        <div class="flex items-center bg-white rounded-lg shadow-sm border border-slate-200/60 px-1 py-1">
+          <select name="bulan" class="bg-transparent border-none text-sm font-semibold text-primary focus:ring-0 cursor-pointer px-3"
+            onchange="this.form.submit()">
+            <% const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; %>
+            <% namaBulan.forEach((nb, i) => { %>
+            <option value="<%= i+1 %>" <%= bulan === i+1 ? 'selected' : '' %>><%= nb %></option>
+            <% }) %>
+          </select>
+          <div class="w-px h-4 bg-slate-200"></div>
+          <select name="tahun" class="bg-transparent border-none text-sm font-semibold text-primary focus:ring-0 cursor-pointer px-3"
+            onchange="this.form.submit()">
+            <% for (let y = new Date().getFullYear(); y >= 2025; y--) { %>
+            <option value="<%= y %>" <%= tahun === y ? 'selected' : '' %>><%= y %></option>
+            <% } %>
+          </select>
+        </div>
+
+        <!-- Filter Status -->
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+          <% ['semua','draft','terkunci'].forEach(s => { %>
+          <a href="/laporan?bulan=<%= bulan %>&tahun=<%= tahun %>&status=<%= s %>"
+             class="px-4 py-1.5 text-xs font-semibold rounded-md transition-all
+                    <%= status === s ? 'bg-secondary text-white shadow-sm' : 'text-slate-600 hover:bg-white' %>">
+            <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+          </a>
+          <% }) %>
+        </div>
+      </form>
+
+      <% if (user && user.role === 'admin') { %>
+      <a href="/laporan/bulanan?bulan=<%= bulan %>&tahun=<%= tahun %>"
+         class="flex items-center gap-2 bg-secondary text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-all shadow-md">
+        <span class="material-symbols-outlined text-lg">download</span>
+        Export Bulanan
+      </a>
+      <% } %>
+    </section>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low border-b border-slate-200/60">
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Tanggal</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Hari</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-right">Total Pendapatan</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-right">Total Pengeluaran</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-right">Laba/Rugi</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-right">Uang Cash</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest">Status</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-primary uppercase tracking-widest text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+
+            <% if (laporan.length === 0) { %>
+            <tr>
+              <td colspan="8" class="px-6 py-16 text-center text-slate-400">
+                <span class="material-symbols-outlined text-4xl block mb-2">inbox</span>
+                Belum ada laporan untuk periode ini
+              </td>
+            </tr>
+            <% } %>
+
+            <% laporan.forEach(l => { %>
+            <%
+              // Format tanggal ke "07 April 2026"
+              const tgl = new Date(l.tanggal);
+              const hariNama = NAMA_HARI[tgl.toLocaleDateString('en-US', {weekday:'long'})] || '';
+              const tglStr = tgl.toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+              // Format rupiah
+              const rp = (n) => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+            %>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-6 py-4 text-sm font-medium text-primary"><%= tglStr %></td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant"><%= hariNama %></td>
+              <td class="px-6 py-4 text-sm text-right font-medium text-primary"><%= rp(l.total_pendapatan) %></td>
+              <td class="px-6 py-4 text-sm text-right text-on-surface-variant"><%= rp(l.total_pengeluaran) %></td>
+              <td class="px-6 py-4 text-sm text-right font-bold <%= l.labaRugi >= 0 ? 'text-secondary' : 'text-error' %>">
+                <%= l.labaRugi < 0 ? '(' : '' %><%= rp(l.labaRugi) %><%= l.labaRugi < 0 ? ')' : '' %>
+              </td>
+              <td class="px-6 py-4 text-sm text-right text-on-surface-variant"><%= rp(l.uangCash) %></td>
+              <td class="px-6 py-4">
+                <% if (l.status === 'terkunci') { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">Terkunci</span>
+                <% } else { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase">Draft</span>
+                <% } %>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-3">
+                  <a href="/laporan/<%= l.id %>" class="text-xs font-bold text-secondary hover:underline">Lihat</a>
+                  <% if (l.status !== 'terkunci') { %>
+                  <a href="/laporan/input?tanggal=<%= l.tanggal %>" class="text-xs font-bold text-slate-500 hover:underline">Edit</a>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <footer class="flex items-center justify-between px-8 py-5 bg-surface-container-low border-t border-slate-200/60">
+        <p class="text-xs font-medium text-on-surface-variant">
+          Menampilkan <span class="text-primary font-bold"><%= Math.min((page-1)*limit+1, totalData) %>–<%= Math.min(page*limit, totalData) %></span>
+          dari <span class="text-primary font-bold"><%= totalData %></span> laporan
+        </p>
+        <div class="flex items-center gap-2">
+          <a href="?bulan=<%= bulan %>&tahun=<%= tahun %>&status=<%= status %>&page=<%= page-1 %>"
+             class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-white hover:text-primary transition-all <%= page <= 1 ? 'pointer-events-none opacity-30' : '' %>">
+            <span class="material-symbols-outlined text-sm">chevron_left</span>
+          </a>
+          <% for (let p = 1; p <= totalPage; p++) { %>
+          <a href="?bulan=<%= bulan %>&tahun=<%= tahun %>&status=<%= status %>&page=<%= p %>"
+             class="w-8 h-8 flex items-center justify-center rounded-lg text-xs font-bold transition-all
+                    <%= p === page ? 'bg-primary text-white shadow-sm' : 'border border-slate-200 text-primary hover:bg-white' %>">
+            <%= p %>
+          </a>
+          <% } %>
+          <a href="?bulan=<%= bulan %>&tahun=<%= tahun %>&status=<%= status %>&page=<%= page+1 %>"
+             class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-white hover:text-primary transition-all <%= page >= totalPage ? 'pointer-events-none opacity-30' : '' %>">
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- FAB -->
+    <div class="fixed bottom-8 right-8">
+      <a href="/laporan/input" class="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all group">
+        <span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform duration-300">add</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+</script>
+</body>
+</html>
