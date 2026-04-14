@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Editorial Inventory Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface-variant": "#3f484b",
+                    "on-tertiary": "#ffffff",
+                    "primary-container": "#0c6a7b",
+                    "surface-dim": "#dad7f6",
+                    "on-background": "#1a1930",
+                    "primary-fixed": "#aaedff",
+                    "primary-fixed-dim": "#87d2e5",
+                    "on-surface": "#1a1930",
+                    "on-tertiary-container": "#ffd0db",
+                    "surface-tint": "#056879",
+                    "surface-container": "#efebff",
+                    "on-primary-fixed": "#001f26",
+                    "outline-variant": "#bec8cb",
+                    "secondary-fixed-dim": "#ffb962",
+                    "on-primary-fixed-variant": "#004e5c",
+                    "error": "#ba1a1a",
+                    "surface-bright": "#fcf8ff",
+                    "secondary": "#865300",
+                    "tertiary-fixed-dim": "#ffb1c6",
+                    "on-tertiary-fixed": "#3f001c",
+                    "on-secondary-fixed": "#2b1700",
+                    "surface-container-lowest": "#ffffff",
+                    "outline": "#6f797c",
+                    "on-error": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "error-container": "#ffdad6",
+                    "surface-container-low": "#f6f2ff",
+                    "surface": "#fcf8ff",
+                    "inverse-surface": "#2f2e46",
+                    "inverse-primary": "#87d2e5",
+                    "background": "#fcf8ff",
+                    "tertiary-container": "#b62062",
+                    "on-secondary-fixed-variant": "#663e00",
+                    "secondary-container": "#fcb254",
+                    "on-secondary": "#ffffff",
+                    "inverse-on-surface": "#f2eeff",
+                    "on-primary-container": "#9de7fb",
+                    "surface-container-high": "#e9e5ff",
+                    "surface-container-highest": "#e3dffe",
+                    "primary": "#00505e",
+                    "tertiary": "#92004a",
+                    "secondary-fixed": "#ffddb9",
+                    "on-secondary-container": "#714500",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed": "#ffd9e1",
+                    "on-tertiary-fixed-variant": "#8e0048",
+                    "surface-variant": "#e3dffe"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { backdrop-filter: blur(20px); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined text-teal-900 dark:text-teal-500">menu</span>
+</button>
+<h1 class="text-xl font-bold text-teal-900 dark:text-teal-100 tracking-tight">Inventory</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined text-teal-900 dark:text-teal-500">search</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Professional portrait of a warehouse manager in a clean, modern setting with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvB_HnLgNp5gu_3Lxc20Pj1s-IH0FpkalZmOvukhZW7Z98OjAqXMhyJRGgo2v67LVh-U8oijDPTpww5HzJ3vALgzqiGwcjqD7DVPedYthMYDFW8HP8n5C5_5wjrKQfmT6PYZaHw5BybQP4tnVA98LxGfhKKf2Y_GOPcBSBcH-Q7BMaf58QwFQUxfnaoRjmRI5ZDVhammnMTCl4f1SQVyeJDyx5_5XgB2pPR7xEz0qdDsqdGGakCvHZPpwZDOK5z1xgmA0JHhqGXZji"/>
+</div>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-7xl mx-auto">
+<!-- Hero Section: Snapshot Stats -->
+<section class="mb-12">
+<div class="flex flex-col md:flex-row gap-6">
+<!-- Main Featured Card -->
+<div class="flex-1 bg-gradient-to-br from-primary to-primary-container p-8 rounded-xl text-on-primary shadow-lg overflow-hidden relative">
+<div class="relative z-10">
+<span class="text-xs font-semibold uppercase tracking-widest opacity-80 mb-2 block">Monthly Overview</span>
+<h2 class="text-4xl font-extrabold tracking-tight mb-6">Stock Health is Optimal</h2>
+<div class="grid grid-cols-2 gap-8">
+<div>
+<p class="text-3xl font-bold">1,284</p>
+<p class="text-sm opacity-80">Total Items Tracked</p>
+</div>
+<div>
+<p class="text-3xl font-bold">98.2%</p>
+<p class="text-sm opacity-80">Fulfillment Rate</p>
+</div>
+</div>
+</div>
+<!-- Decorative Element -->
+<div class="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
+</div>
+<!-- Secondary Stats Bento -->
+<div class="md:w-1/3 grid grid-cols-1 gap-4">
+<div class="bg-surface-container-low p-6 rounded-xl flex items-center justify-between border-l-4 border-secondary">
+<div>
+<p class="text-sm font-semibold uppercase tracking-wider text-secondary">Low Stock</p>
+<p class="text-2xl font-bold">12 Items</p>
+</div>
+<span class="material-symbols-outlined text-secondary text-4xl">warning</span>
+</div>
+<div class="bg-surface-container-low p-6 rounded-xl flex items-center justify-between border-l-4 border-error">
+<div>
+<p class="text-sm font-semibold uppercase tracking-wider text-error">Out of Stock</p>
+<p class="text-2xl font-bold">3 Items</p>
+</div>
+<span class="material-symbols-outlined text-error text-4xl">inventory</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Bar -->
+<section class="mb-12 flex flex-wrap gap-4">
+<button class="bg-primary text-on-primary px-8 py-4 rounded-full font-bold flex items-center gap-3 active:scale-95 transition-all shadow-md">
+<span class="material-symbols-outlined">add</span>
+                Add Item
+            </button>
+<button class="bg-secondary-container text-on-secondary-container px-8 py-4 rounded-full font-bold flex items-center gap-3 active:scale-95 transition-all shadow-md">
+<span class="material-symbols-outlined">barcode_scanner</span>
+                Scan Barcode
+            </button>
+<button class="bg-surface-container-high text-on-surface px-8 py-4 rounded-full font-bold flex items-center gap-3 hover:bg-surface-container-highest transition-all">
+<span class="material-symbols-outlined">file_download</span>
+                Export Report
+            </button>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+<!-- Recent Activity Column (Editorial Feed) -->
+<div class="lg:col-span-2">
+<div class="flex justify-between items-end mb-8">
+<h3 class="text-2xl font-extrabold tracking-tight">Recent Activity</h3>
+<button class="text-primary font-semibold text-sm hover:underline">View All Logs</button>
+</div>
+<div class="space-y-6">
+<!-- Activity Item 1 -->
+<div class="bg-surface-container-low p-6 rounded-lg flex gap-6 items-start">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Premium organic pet food packaging in teal and white, studio lighting on soft grey background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD97gBpi3rKxmpYsLXWR6Ci93Xjs2DmEw0aZXbj7iBwsMot92c3XbkZXOzvdzb3bgnhplOmoHWFuN5eLBqN8waT3imQ7BjZKd_sN9FJGsvJ2I-k2pv1DTFAadCWh9hV0-tJOZq5SAI_uP5ar4XXAc2JKvkjrnHMt03jY2BhwL2pQeY-R-NK8cGahpyeZb9B6iGlCZoUQjSsTbgVlwoTtajwJbSdMs7sKGig3Gf014coZhQxUjXjXsXGUbrqIgEgELdDc-9jB46A5p05"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-bold text-lg">Premium Kibble Batch #902</h4>
+<span class="text-xs font-medium bg-secondary-fixed text-on-secondary-fixed px-2 py-1 rounded-full uppercase tracking-tighter">Stock Added</span>
+</div>
+<p class="text-on-surface-variant text-sm mb-4">Stock level increased by 500 units. Warehouse A, Shelf 4.</p>
+<div class="flex items-center gap-2 text-xs text-outline font-medium uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                2 hours ago • By Marcus V.
+                            </div>
+</div>
+</div>
+<!-- Activity Item 2 -->
+<div class="bg-surface-container-low p-6 rounded-lg flex gap-6 items-start">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Durable rubber chew toy for dogs, vibrant orange color, minimalist composition" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHuIW4fd6aVj_OKnW_LsrYZMYYIrdYl7TQKs4BZy8E1hic0zBaYLAi22xdxd6lTr7jQP8juk4JSg8Qx9XT4EWoMi_G80z-zue4S7ywr0eaQHSwxiW4LlCe1wGntj7qRJ6XM4d1Lu84Wiq7P-R2vH_1b9cgBpdsi5uT3yM2GoYXlznXlN4qw3buvikQ_2DC0N4myxTSH66gw6dfP6xtFqPLXmIkRlN7tIb0EWTOk8PCzY2RSUxT-H-HixphHc3Hsof85IryQsxJnw-A"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-bold text-lg">Tough-Chew Rubber Bone</h4>
+<span class="text-xs font-medium bg-error-container text-on-error-container px-2 py-1 rounded-full uppercase tracking-tighter">Low stock alert</span>
+</div>
+<p class="text-on-surface-variant text-sm mb-4">Current inventory fell below the safety threshold of 15 units.</p>
+<div class="flex items-center gap-2 text-xs text-outline font-medium uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                5 hours ago • System Alert
+                            </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Insights / Category Stats -->
+<div class="space-y-8">
+<div class="bg-surface-container-highest p-8 rounded-xl shadow-sm border border-outline-variant/10">
+<h3 class="text-xl font-bold mb-6">Stock Gauges</h3>
+<div class="space-y-6">
+<!-- Gauge 1 -->
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-sm font-semibold uppercase tracking-wider">Dry Food</span>
+<span class="text-sm font-bold">85%</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-primary rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<!-- Gauge 2 -->
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-sm font-semibold uppercase tracking-wider">Wellness</span>
+<span class="text-sm font-bold">42%</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-primary-container rounded-full" style="width: 42%"></div>
+</div>
+</div>
+<!-- Gauge 3 -->
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-sm font-semibold uppercase tracking-wider">Accessories</span>
+<span class="text-sm font-bold">12%</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 12%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Tags / Quick Filters -->
+<div class="p-4">
+<h4 class="text-xs font-bold uppercase tracking-[0.2em] mb-4 text-outline">Active Warehouses</h4>
+<div class="flex flex-wrap gap-2">
+<span class="px-4 py-2 bg-primary text-on-primary rounded-full text-xs font-bold">NORTH-SIDE HUB</span>
+<span class="px-4 py-2 bg-surface-container-high text-on-surface rounded-full text-xs font-bold">DOWNTOWN-B</span>
+<span class="px-4 py-2 bg-surface-container-high text-on-surface rounded-full text-xs font-bold">LOGISTICS-A</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full bg-white dark:bg-slate-950 flex justify-around items-center px-4 pb-6 pt-3 rounded-t-[2rem] z-50 shadow-[0_-4px_40px_-5px_rgba(26,25,48,0.06)]">
+<a class="flex flex-col items-center justify-center bg-teal-100 dark:bg-teal-900/30 text-teal-900 dark:text-teal-200 rounded-full px-5 py-2 tactile scale-90 duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-[11px] font-semibold uppercase tracking-wider mt-1">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-600 px-5 py-2 hover:text-teal-700 dark:hover:text-teal-300 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="text-[11px] font-semibold uppercase tracking-wider mt-1">Stock</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-600 px-5 py-2 hover:text-teal-700 dark:hover:text-teal-300 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-[11px] font-semibold uppercase tracking-wider mt-1">Analytics</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-600 px-5 py-2 hover:text-teal-700 dark:hover:text-teal-300 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[11px] font-semibold uppercase tracking-wider mt-1">Profile</span>
+</a>
+</nav>
+</body></html>
